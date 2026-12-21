@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>對講練習・文字稿挑戰</title>
+<style>
+  :root {
+    --red: #FF4D4D;
+    --yellow: #FFB300;
+    --blue: #2E9BFF;
+    --green: #37C871;
+    --ink: #23283B;
+    --ink-soft: #5B6278;
+    --line: #E8EAF2;
+    --accent: #6C5CE7;
+    --accent-dark: #5747C8;
+    --accent2: #A66CFF;
+    --accent-soft: #F0EDFF;
+    --card-radius: 26px;
+    --shadow: 0 14px 44px rgba(35, 40, 59, .12);
+    --recruit: #E06A00;
+    --medical: #2E9BFF;
+    --critical: #6C5CE7;
+    --savings: #1E8A4C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif;
+    color: var(--ink);
+    background: #F7F8FE;
+    min-height: 100vh;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; }
+  .bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .bg-blobs span {
+    position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
+    filter: blur(80px); opacity: .2;
+    animation: drift 18s ease-in-out infinite;
+  }
+  .bg-blobs span:nth-child(1) { background: var(--red); top: -18vmax; left: -12vmax; }
+  .bg-blobs span:nth-child(2) { background: var(--yellow); top: -14vmax; right: -14vmax; animation-delay: -4s; animation-duration: 22s; }
+  .bg-blobs span:nth-child(3) { background: var(--blue); bottom: -18vmax; left: -10vmax; animation-delay: -8s; animation-duration: 20s; }
+  .bg-blobs span:nth-child(4) { background: var(--green); bottom: -16vmax; right: -12vmax; animation-delay: -12s; animation-duration: 24s; }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(36px, -26px) scale(1.06); }
+    66% { transform: translate(-24px, 20px) scale(.97); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  .wrap { max-width: 780px; margin: 0 auto; padding: 20px 16px 64px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: rise .4s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 首頁 ---------- */
+  .hero { text-align: center; padding: 28px 0 22px; }
+  .hero .dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 18px; }
+  .hero .dots i {
+    width: 38px; height: 38px; display: block;
+    animation: bounce 2.4s ease-in-out infinite;
+    box-shadow: inset -5px -7px 0 rgba(0,0,0,.12), 0 8px 16px rgba(35,40,59,.15);
+  }
+  .hero .dots i:nth-child(1) { background: var(--red); border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; }
+  .hero .dots i:nth-child(2) { background: var(--yellow); border-radius: 45% 55% 48% 52% / 55% 45% 58% 42%; animation-delay: .15s; }
+  .hero .dots i:nth-child(3) { background: var(--blue); border-radius: 52% 48% 42% 58% / 45% 52% 48% 55%; animation-delay: .3s; }
+  .hero .dots i:nth-child(4) { background: var(--green); border-radius: 48% 52% 58% 42% / 52% 44% 56% 48%; animation-delay: .45s; }
+  @keyframes bounce { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(6deg); } }
+  .hero h1 {
+    font-size: clamp(32px, 8vw, 48px); font-weight: 900; letter-spacing: .06em; line-height: 1.25;
+    background: linear-gradient(115deg, var(--red) 5%, var(--yellow) 35%, var(--blue) 65%, var(--green) 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero .sub { color: var(--ink-soft); margin-top: 8px; font-size: 16px; font-weight: 500; }
+
+  .card {
+    background: #fff; border-radius: var(--card-radius);
+    box-shadow: var(--shadow); padding: 24px clamp(16px, 5vw, 40px);
+  }
+  .label { font-size: 14px; font-weight: 800; color: var(--ink-soft); letter-spacing: .04em; margin-bottom: 10px; }
+
+  /* 分類 */
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .cat-btn {
+    border: 2px solid var(--line); background: #F8F9FD; border-radius: 999px;
+    padding: 7px 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .cat-btn .n { font-size: 12.5px; font-weight: 800; background: #fff; border-radius: 999px; padding: 0 8px; color: var(--ink-soft); }
+  .cat-btn i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .cat-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cat-btn[aria-pressed="true"] .n { color: var(--accent-dark); }
+  .cat-btn:focus-visible, .btn:focus-visible, .mode-btn:focus-visible, .list-item:focus-visible, .link-btn:focus-visible, .rate:focus-visible {
+    outline: 3px solid var(--accent2); outline-offset: 2px;
+  }
+
+  .mode-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mode-btn {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+    padding: 18px 16px 16px; text-align: left; cursor: pointer;
+    background: #F8F9FD; border: 2.5px solid var(--line); border-radius: 20px;
+    transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s, border-color .18s;
+  }
+  .mode-btn:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 14px 30px rgba(108,92,231,.16); }
+  .mode-btn .m-icon {
+    width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(120deg, var(--accent), var(--accent2)); color: #fff; font-size: 22px;
+    box-shadow: 0 6px 14px rgba(108,92,231,.3);
+  }
+  .mode-btn.pick .m-icon { background: linear-gradient(120deg, var(--yellow), #FF8A3D); box-shadow: 0 6px 14px rgba(255,160,40,.3); }
+  .mode-btn .m-name { font-size: 20px; font-weight: 900; line-height: 1.4; }
+  .mode-btn .m-sub { font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; }
+  .rules { text-align: center; color: var(--ink-soft); font-size: 14px; margin-top: 18px; }
+  .home-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 22px; }
+  @media (max-width: 420px) { .home-stats { gap: 6px; } .home-stats div { font-size: 12.5px; padding: 8px 2px; } }
+  .empty-note { background: #FFF9EC; border: 2px dashed #FFD27A; color: #7A4B00; font-weight: 800; border-radius: 16px; padding: 12px 14px; text-align: center; margin: -8px 0 18px; }
+  .empty-note.in-list { margin: 14px 0 0; }
+  .home-stats div { background: #F8F9FD; border: 2px solid var(--line); border-radius: 16px; padding: 8px 6px; text-align: center; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+  .home-stats b { display: block; font-size: 22px; color: var(--ink); line-height: 1.3; }
+
+  /* ---------- 頂欄 ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .link-btn { background: none; border: none; cursor: pointer; color: var(--accent-dark); font-weight: 800; font-size: 15px; padding: 6px 4px; }
+  .progress { height: 12px; background: #EBEDF5; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+  .progress i {
+    display: block; height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--red), var(--yellow), var(--blue), var(--green));
+    border-radius: 999px; transition: width .45s cubic-bezier(.34,1.3,.64,1);
+  }
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill { background: var(--accent-soft); color: var(--accent-dark); font-weight: 800; padding: 4px 14px; border-radius: 999px; font-size: 14px; }
+  .tag { font-size: 13px; font-weight: 800; padding: 3px 12px; border-radius: 999px; color: #fff; white-space: nowrap; }
+  .tag.recruit { background: var(--recruit); }
+  .tag.medical { background: var(--medical); }
+  .tag.critical { background: var(--critical); }
+  .tag.savings { background: var(--savings); }
+  .tags { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .score { font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+
+  /* ---------- 挑戰卡 ---------- */
+  .challenge {
+    position: relative; background: linear-gradient(135deg, #F4F1FF, #FDFDFF);
+    border: 2.5px solid #DDD6FF; border-radius: 22px; padding: 26px 18px 20px; margin: 6px 0 18px;
+  }
+  .challenge .who {
+    position: absolute; top: -14px; left: 18px; background: var(--ink); color: #fff;
+    font-size: 13px; font-weight: 800; padding: 2px 12px; border-radius: 999px;
+  }
+  .challenge .prompt { font-size: clamp(20px, 5.2vw, 26px); font-weight: 900; line-height: 1.55; overflow-wrap: anywhere; }
+  .challenge .prompt::before { content: "「"; color: var(--accent); }
+  .challenge .prompt::after { content: "」"; color: var(--accent); }
+  .think { text-align: center; color: var(--ink-soft); font-size: 14.5px; margin-bottom: 14px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: none; cursor: pointer; font-weight: 800;
+    border-radius: 999px; padding: 14px 28px; font-size: 17px; letter-spacing: .03em;
+    transition: transform .16s cubic-bezier(.34,1.56,.64,1), box-shadow .16s;
+  }
+  .btn:active { transform: scale(.95); }
+  .btn-primary { background: linear-gradient(120deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 10px 24px rgba(108,92,231,.35); }
+  .btn-ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .btn-block { width: 100%; }
+  .center { text-align: center; }
+  [hidden] { display: none !important; }
+
+  /* ---------- 答案 ---------- */
+  .answer { display: none; margin-top: 4px; animation: rise .4s ease both; }
+  .answer.show { display: block; }
+  .answer-head { display: flex; align-items: center; gap: 8px; font-weight: 900; color: var(--accent-dark); margin-bottom: 8px; }
+  .answer-head::before { content: "💬"; }
+  .ans-block { background: #FBFAFF; border-left: 5px solid var(--accent2); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+  .ans-block.points { border-left-color: var(--blue); }
+  .ans-block.incomplete { border-left-color: var(--yellow); background: #FFF9EC; }
+  .ans-block h3 { font-size: 14px; font-weight: 800; color: var(--ink-soft); margin-bottom: 4px; letter-spacing: .03em; }
+  .ans-block p { font-size: 16.5px; }
+  .ans-block ol { padding-left: 0; list-style: none; counter-reset: pt; }
+  .ans-block li { position: relative; padding-left: 34px; margin: 8px 0; font-size: 16.5px; counter-increment: pt; }
+  .ans-block li::before {
+    content: counter(pt); position: absolute; left: 0; top: 5px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-dark); font-size: 13px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .badge-inc { display: inline-block; background: #FFE7B0; color: #7A4B00; font-weight: 800; font-size: 13px; padding: 2px 10px; border-radius: 999px; margin-bottom: 6px; }
+
+  .rate-box { margin-top: 18px; text-align: center; }
+  .rate-box .label { margin-bottom: 8px; }
+  .rate-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rate { border: 2px solid var(--line); background: #fff; border-radius: 16px; padding: 10px 8px; font-weight: 800; font-size: 16px; cursor: pointer; }
+  .rate.ok[aria-pressed="true"] { background: #E6F8EE; border-color: var(--green); color: #176B3A; }
+  .rate.again[aria-pressed="true"] { background: #FFF1DC; border-color: var(--yellow); color: #8A4F00; }
+  .nav-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 18px; }
+  .nav-row .btn { padding: 13px 12px; font-size: 16px; }
+
+  /* ---------- 完成 ---------- */
+  .done { text-align: center; padding: 10px 0; }
+  .done .emoji { font-size: 52px; line-height: 1.2; }
+  .done h2 { font-size: 26px; font-weight: 900; margin: 6px 0 4px; }
+  .done p { color: var(--ink-soft); }
+  .done-list { text-align: left; margin: 16px 0; }
+  .done-list h3 { font-size: 15px; margin-bottom: 6px; }
+  .stack { display: grid; gap: 10px; margin-top: 16px; }
+
+  /* ---------- 揀題清單 ---------- */
+  .group { margin-top: 18px; }
+  .group h2 { font-size: 17px; font-weight: 900; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .group h2 small { color: var(--ink-soft); font-weight: 700; font-size: 13px; }
+  .list { display: grid; gap: 8px; }
+  .list-item {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+    background: #F8F9FD; border: 2px solid var(--line); border-radius: 16px; padding: 11px 14px;
+    transition: border-color .15s, transform .15s;
+  }
+  .list-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .list-item .no { flex: none; width: 30px; height: 30px; border-radius: 10px; background: #fff; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: var(--ink-soft); }
+  .list-item .txt { flex: 1; font-weight: 700; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+  .list-item .go { color: var(--accent); font-weight: 900; }
+  .mini-inc { display: inline-block; font-size: 12px; font-weight: 800; background: #FFE7B0; color: #7A4B00; border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 1px; }
+  .footer-note { text-align: center; color: var(--ink-soft); font-size: 12.5px; margin-top: 22px; }
+
+  @media (max-width: 380px) {
+    .mode-btns { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 700px) {
+    .wrap { padding-top: 36px; }
+    .hero { padding-top: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+<main class="wrap">
+
+  <!-- ===================== 首頁 ===================== -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h1>對講練習</h1>
+      <p class="sub">睇對方講乜，先自己諗點回應，再揭曉參考講法</p>
+    </div>
+
+    <div class="card">
+      <div class="home-stats" id="home-stats"></div>
+
+      <div class="label">揀範圍</div>
+      <div class="cats" id="home-cats" role="group" aria-label="分類"></div>
+
+      <div class="mode-btns">
+        <button class="mode-btn" id="btn-random">
+          <span class="m-icon" aria-hidden="true">🎲</span>
+          <span class="m-name">隨機抽題</span>
+          <span class="m-sub">逐張隨機抽，抽晒所有題目先會重複</span>
+        </button>
+        <button class="mode-btn pick" id="btn-browse">
+          <span class="m-icon" aria-hidden="true">📋</span>
+          <span class="m-name">自己揀題</span>
+          <span class="m-sub">睇晒清單，直接揀想練嘅題目</span>
+        </button>
+      </div>
+      <p class="empty-note" id="home-empty" role="status" hidden>呢個分類暫時未有題目</p>
+      <p class="rules">唔使登入・唔會收集任何資料</p>
+    </div>
+  </section>
+
+  <!-- ===================== 答題畫面（隨機／揀題共用） ===================== -->
+  <section id="screen-play" class="screen">
+    <div class="topbar">
+      <button class="link-btn" id="btn-back">← <span id="back-label">返回首頁</span></button>
+      <span class="score" id="score-text"></span>
+    </div>
+    <div class="progress" id="progress-wrap"><i id="progress-bar"></i></div>
+
+    <div class="card" id="play-card">
+      <div class="head-row">
+        <span class="pill" id="play-count"></span>
+        <span class="tags" id="play-tag"></span>
+      </div>
+
+      <div class="challenge">
+        <span class="who">對方講：</span>
+        <p class="prompt" id="play-prompt"></p>
+      </div>
+
+      <div id="before-reveal">
+        <p class="think">🤔 先諗吓你會點回應，諗好就揭曉參考講法</p>
+        <button class="btn btn-primary btn-block" id="btn-reveal">揭曉回應 👇</button>
+      </div>
+
+      <div class="answer" id="answer">
+        <div class="answer-head">參考回應</div>
+        <div id="answer-body"></div>
+
+        <div class="rate-box">
+          <div class="label">呢題你講得出嗎？</div>
+          <div class="rate-row">
+            <button class="rate ok" id="rate-ok" aria-pressed="false">👍 講得出</button>
+            <button class="rate again" id="rate-again" aria-pressed="false">🔁 要再練</button>
+          </div>
+        </div>
+
+        <div class="nav-row" id="nav-random">
+          <button class="btn btn-ghost" id="btn-quit">結束</button>
+          <button class="btn btn-primary" id="btn-next">下一題 →</button>
+        </div>
+        <div class="nav-row" id="nav-browse" hidden>
+          <button class="btn btn-ghost" id="btn-prev-item">← 上一題</button>
+          <button class="btn btn-primary" id="btn-next-item">下一題 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 隨機抽完 ===================== -->
+  <section id="screen-done" class="screen">
+    <div class="card done">
+      <div class="emoji" aria-hidden="true">🎉</div>
+      <h2>呢輪抽晒喇！</h2>
+      <p id="done-summary"></p>
+      <div class="done-list" id="done-again"></div>
+      <div class="stack">
+        <button class="btn btn-primary" id="btn-retry-again" hidden>🔁 只練「要再練」嘅題目</button>
+        <button class="btn btn-ghost" id="btn-restart">🎲 再抽一輪</button>
+        <button class="btn btn-ghost" id="btn-done-home">返回首頁</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 自己揀題 ===================== -->
+  <section id="screen-browse" class="screen">
+    <div class="topbar">
+      <button class="link-btn" id="btn-browse-home">← 返回首頁</button>
+    </div>
+    <div class="card">
+      <h2 style="font-size:24px;font-weight:900">自己揀題</h2>
+      <p style="color:var(--ink-soft);font-size:14.5px;margin-bottom:14px">撳一條題目就會打開，一樣係先諗、再揭曉。</p>
+      <div class="cats" id="browse-cats" role="group" aria-label="分類"></div>
+      <div id="browse-list"></div>
+    </div>
+  </section>
+
+  <p class="footer-note">內容全部來自對講文字稿原稿</p>
+</main>
+
+<!--
+=====================================================================
+  題目資料（之後加新稿，照抄下面其中一項，改內容就得）
+
+  每張卡的欄位：
+    id        唯一編號，例如 "c19"。只用嚟記錄今次練習，唔好重複。
+    cats      分類（可以多過一個），用陣列寫，例如 ["medical"] 或 ["medical", "critical"]。
+              可用的分類 key："recruit" = 招募，"medical" = 醫療，"critical" = 危疾，"savings" = 儲蓄
+              之後要加新分類，喺下面 CATEGORIES 加一項 { key, name }，再喺 CSS 加對應顏色 --key 就得。
+    prompt    對方講的說話（挑戰卡上面顯示）
+    speaker   （可選）挑戰卡上面的小標籤，預設「對方講：」
+    blocks    揭曉後顯示的參考回應，可以有幾段，每段係以下其中一種：
+                { type: "say",    title: "可選小標題", text: "一段講法" }
+                { type: "points", title: "可選小標題", items: ["第1點", "第2點"] }
+                { type: "todo",   title: "可選小標題", text: "原稿未有完整內容的說明" }
+    incomplete （可選）true = 原稿未有完整故事／內容，會顯示「待補充」標記
+=====================================================================
+-->
+<script>
+const CATEGORIES = [
+  { key: "all",    name: "全部" },
+  { key: "recruit",  name: "招募" },
+  { key: "medical",  name: "醫療" },
+  { key: "critical", name: "危疾" },
+  { key: "savings",  name: "儲蓄" }
+  // 之後加新分類：照上面格式加一項 { key: "...", name: "..." }，並喺 CSS 加 --key 顏色
+];
+
+const CARDS = [
+  // ---------------- 醫療／危疾 ----------------
+  {
+    id: "c01", cats: ["medical", "critical"],
+    prompt: "我係公務員嚟，有政府保底唔駛啦",
+    blocks: [
+      { type: "say", text: "完全明白, 咁你知唔知澳門公務員有多少? 答案是: 32000幾人, 再加埋佢地的直系家庭成員, 我都唔講仲會有其他一般的巿民的輪侯, 小病小痛都還好," },
+      { type: "say", text: "你認為如果萬一真的患左大病, 要治療或進行手術, 你和你的家人會否有很大機會要等好長時間呢? 都不要講治療的質素了，" },
+      { type: "say", text: "其實大家都清楚只要是免費的公共資源就會很多人和你共用和競爭的, 因此我們有很多公務員的朋友和客人都為自己再配備了個人的醫療, 甚至危疾的，因為他們咁辛苦考到公務員, 穩到錢都希望自己和家有更好的生活姐, 所以有更好的選擇和優質的醫療才是大部份人的真實想法" },
+      { type: "say", text: "不如都介紹下佢地係點樣做丫" }
+    ]
+  },
+  {
+    id: "c02", cats: ["medical"],
+    prompt: "我地鏡湖本身就有醫療、手術津貼，用番公司果份就得啦",
+    blocks: [
+      { type: "say", text: "聽講也幾好WOR? 那醫療，手術費是否全包呢?  (答案當然不是)  然后你問咁會包幾多成架?  再問佢 咁番唔到工的話人工又會包嗎? 你知啦就算手術完身體都需要時間恢復, 有時抖番二三個月都有可能WOR (答案當然也不是)" },
+      { type: "say", text: "既然都不是的話, 或者我都比多一個方案你, 讓你在遇到這個情況時都可以多一個選擇, 好嗎?  人最緊要係有選擇丫嗎? 你話係咪先" },
+      { type: "say", text: "后面就開始介紹我們的計劃~" }
+    ]
+  },
+  {
+    id: "c03", cats: ["medical", "critical"],
+    prompt: "我有公司有醫保可以了，危疾應該用唔著",
+    blocks: [
+      { type: "say", text: "你有沒有了解過你公司份醫保包D咩架? 上限係幾多?  (假設佢不知道) 就告訴佢一般的範圍是多少? 問佢你覺得這樣足夠嗎?" },
+      { type: "say", text: "再問佢確定你份工你會做一世?" },
+      { type: "say", text: "其實你有公司醫保其實都比其他沒有的人好, 但公司醫療始終不能替代個人的, 因為個人的才會真正跟你一世, 保你一世, 兩者可以是互補, 但絕無抵觸," },
+      { type: "say", text: "而醫保只實報實銷；人一旦患大病隱藏的開支是非常多和影响久遠的, 危疾險提供一次甚至多次現金流，可用於填補這段患病時的人工缺失和日常生活開支, 這更是公司醫保無法觸及的地方" }
+    ]
+  },
+  {
+    id: "c04", cats: ["critical"],
+    prompt: "危疾要儲咁多年，儲到去25年得呢個保額都冇乜用啦",
+    blocks: [
+      { type: "say", text: "係呀，梗係最好唔好用啦，哈哈哈，但係呢個錢唔係Focus咗喺25年，老實講，25年後揸住呢嚿錢真係未必有用，但危疾保障係按照唔同嘅階段去添加，唔需要一步到位，而而家呢一刻就係你可以買到最平嘅一刻，因為你而家係一個年輕嘅時候，而呢個保障因為點解要咁長係因為想每個月都可以用最平嘅錢去保障最大，所以我哋唔係睇25年，而係睇我儲落嚟嘅錢，一直有保障去到25年仲攞得返添" }
+    ]
+  },
+  {
+    id: "c05", cats: ["critical"],
+    prompt: "收入唔穩定，又未夠能力買唔到想要嘅保額，都係唔考慮了",
+    blocks: [
+      { type: "say", text: "我明白啊，好多人都想一步到位，有咩事可唔可以賠返50,000,000俾我，但係我哋嘅能力又真係暫時要平衡生活支出等等，所以點解會有我去幫你做分析，我有好多客人都係收入唔穩定，而且仲有家庭負擔，你已經比其他人好好，至少你識諗會考慮買部份保住先，仲好過乜都冇，未有錢買新車咪買住架二手車揸住先囉，起碼你俾行路嘅人快達到你想去嘅地方，人生好多時候都唔係一步登天，而係逐步累積，或者我按住你嘅工作收入去評估穩定性同埋硬性嘅支出，再幫你計吓你而家可以買到幾多確定而又唔吃力嘅保障，你諗吓係咪每個人屋企都會有遮啊，如果你每次都諗落雨先至出街買把遮，咁就大鑊啦" }
+    ]
+  },
+  {
+    id: "c06", cats: ["critical"],
+    prompt: "危疾咁耐先回本，回報好低",
+    blocks: [
+      { type: "say", text: "邊度回報低啊？如果你睇匯報我有好多其他好嘢俾你睇，但係而家我講緊嘅係一定讚嘅槓桿賠率，你知唔知危疾嘅用途啊？但係質除咗係有咩事賠錢之外？萬一呢個人唔喺度都會賠錢㗎，人生老病死係咪一定嘅先，如果你用投資嘅角度去睇呢個計劃，梗係唔啱數啦，你想賺你想快，我可以俾其他嘢你睇，但係以我嘅專業分析，呢個好可能係你賺到錢後嘅危機缺口。（會再講一次理財金字塔打通概念重新銷售）" }
+    ]
+  },
+  {
+    id: "c07", cats: ["critical"],
+    prompt: "總保費等於保額，唔洗做啦",
+    blocks: [
+      { type: "say", text: "明白你諗法，槓桿大 多次賠償 錢都係要放 放係健康身體投資 時間價值完全唔對等 多重賠償 總保費係分20/25年慢慢畀，每年畀一小筆；但危疾保一旦確診合規重病，即刻一次過拎足額保額，唔需要交埋剩餘所有保費，剩餘保費直接豁免。舉例：保額100萬，總保費約100萬，分25年交，每年4萬。第5年確診癌症，淨係交咗20萬，即刻賠100萬，仲唔使再交之後20年保費，實際支出遠遠低於賠償金。儲蓄危疾+消耗危疾" }
+    ]
+  },
+  {
+    id: "c08", cats: ["critical"],
+    prompt: "我咁後生，唔會病",
+    blocks: [
+      { type: "say", text: "完全明白，而家身體無痛無癢、作息又ok，覺得大病離自己好遠，唔想提前畀錢落保險，呢個諗法好多後生都有，好正常。我明白你而家好後生、身體健康，覺得大病唔會搵你。但而家年輕人壓力大、捱夜飲食唔好，重病愈來愈年輕化。更重要係：只有你而家冇任何身體問題，先可以低價買保險，遲幾年有結節、血壓高，想買都未必有得買。醫療險只報醫藥費，但大病要休養好耐，冇人工收入，危疾嗰筆錢就係補生活開支。可以介紹平價消費型，每年負擔細，先簡單兜底風險都得。" }
+    ]
+  },
+  {
+    id: "c09", cats: ["medical", "critical"],
+    prompt: "我想了解醫療危疾哥d",
+    blocks: [
+      { type: "say", text: "了解，冰山圖，用case" }
+    ]
+  },
+  {
+    id: "c10", cats: ["critical"],
+    prompt: "講過危疾例子嚟聽下",
+    incomplete: true,
+    blocks: [
+      { type: "todo", title: "原稿只寫咗例子名稱", text: "王麗青 1000 萬賠償\n脊索瘤賠償" }
+    ]
+  },
+  {
+    id: "c11", cats: ["critical"],
+    prompt: "講個大陸客危疾例子嚟聽下",
+    incomplete: true,
+    blocks: [
+      { type: "todo", title: "原稿只寫咗例子名稱", text: "山西女士甲狀腺癌" }
+    ]
+  },
+  {
+    id: "c12", cats: ["critical"],
+    prompt: "我呢個年紀，份愛航交4 萬幾蚊一年， 先保 100 萬，性價比好似好低喎",
+    blocks: [
+      { type: "points", items: [
+        "示以價值 - 愛伴航多次賠付，癌症持續賠償，將來可返還=保費越來越便宜",
+        "單次賠付的簡緻愛伴航",
+        "消耗危疾選項"
+      ] }
+    ]
+  },
+  {
+    id: "c13", cats: ["critical"],
+    prompt: "呢個年紀買槓桿咁細，攞嚿钱做其他投資仲好啦",
+    blocks: [
+      { type: "points", items: [
+        "槓桿核心在於「槓桿風險」而非只看保費回報： 其他投資有波動，爆發大病時若遇上市況低迷，套現等於強制割肉；危疾保障係鎖定確診即賠嘅「確定性」。",
+        "年輕買係鎖定「健康槓桿」： 隨住年紀同健康狀況變化，日後未必再買得到，除左用錢買保險，更是用健康去買。",
+        "分工不同，相輔相成： 危疾係用少部分資金為高風險投資做「防火牆」，避免大病拖累整體資產配置同投資計劃。"
+      ] }
+    ]
+  },
+  {
+    id: "c14", cats: ["medical", "critical"],
+    prompt: "有醫療得啦，危疾可有可無，之後再諗",
+    blocks: [
+      { type: "points", items: [
+        "保障範疇完全唔同（報銷 vs 補貼）： 醫療險只報銷「醫院賬單」；危疾險提供一次性現金，用嚟填補「停工期間嘅收入損失」同日常生活開支。",
+        "大病需要長遠復康： 癌症/中風等大病後，往往需要 2–3 年時間休息或轉做輕便工作，醫療險唔會賠償呢段期間嘅停工生活費。",
+        "生活質素與選擇權： 危疾賠償金無指定用途，可用於營養品、私家護理，甚至等康復期間安心養病而無需為即時生活操心。"
+      ] }
+    ]
+  },
+  {
+    id: "c15", cats: ["critical"],
+    prompt: "唔係好急，有錢再做啦，我想儲下錢先",
+    blocks: [
+      { type: "points", items: [
+        "風險同疾病唔會等「有錢」： 疾病爆發時間不可預測，最急嘅唔係買保險，而係「保護現有嘅儲蓄」。",
+        "年金與健康門檻： 每遲一年買，保費越貴；萬一喺「儲到錢」之前身體出現微小變化（如體檢有結節/高血壓），日後可能要加保費甚至被拒保。"
+      ] }
+    ]
+  },
+  {
+    id: "c16", cats: ["critical"],
+    prompt: "新出嘅版本到底升級咗啲咩？",
+    blocks: [
+      { type: "say", text: "外判行業最高賠付額保額去到1100%，新增柏金遜多重賠償，65歲後首次危疾雙倍賠付，新增咗繳費方式 「額外保費」" }
+    ]
+  },
+  {
+    id: "c17", cats: ["critical"],
+    prompt: "保障多咗，係咪一定貴好多？",
+    blocks: [
+      { type: "say", text: "我明白你而家覺得份保費有啲貴。其實可以分兩樣睇：係現金流壓力，定係價值未睇得夠清楚？如果係現金流有限，我哋可以調整保額、供款年期，或者用一次過繳五年嘅安排去慳保費，務求配合你而家嘅財務狀況。所謂「貴」，其實係消費先會貴，呢份計劃並唔係消費，而係將你嘅錢換另一個方式放低。供款期滿之後，有需要嘅時候你係可以攞返；而喺供款期内，你係用比較細嘅資金，去槓桿一份大好多嘅危疾保障——萬一真係要用，唔使即刻動用自己辛苦儲落嘅錢。如果你覺得而家個設計同你心中嘅「貴」有落差，我哋可以一齊調到一個你覺得「安心又唔辛苦」嘅平衡點。" }
+    ]
+  },
+  {
+    id: "c18", cats: ["critical"],
+    prompt: "我已經有一份危疾，仲有必要再加咩？",
+    blocks: [
+      { type: "say", text: "其實而家唔係急住諗加唔加多份，而係先幫你做一次簡單嘅「保障缺口檢查」。你當年買嗰份危疾嗰陣，可能只係諗住自己有基本保障就夠，但隨住你而家有咗家庭、有咗負債、要供樓養家，甚至要考慮小朋友教育同父母醫療，其實你而家嘅責任同風險同當年已經完全唔同。我哋只需要計一計，萬一真係有事發生，你而家嗰份保障夠唔夠覆蓋你嘅負債、幾年冇收入、同埋屋企人嘅生活開支，如果計出嚟發現有缺口，先至再諗點樣用多一份或者加大保額去補返呢個位，而唔係為咗買而買。" }
+    ]
+  },
+
+  // ---------------- 招募 ----------------
+  {
+    id: "y01", cats: ["recruit"],
+    prompt: "我鍾意幫人, 錢對我嚟講唔太重要",
+    blocks: [
+      { type: "say", title: "應對方向（原稿筆記）", text: "用 波波圖 或 問問題 ，揾共同分母，及了解幫人是什麼定義，解釋自己在這個行業理解的幫人又是什麼意義。錢的部分，問問題關於對錢的看法以及未來短期目標，希望從中找到其實錢唔重要，但實現目標的確要錢或說明有錢可以幫到身邊更多人的方向。" }
+    ]
+  },
+  {
+    id: "y02", cats: ["recruit"],
+    prompt: "我媽咪做緊另一個區，點解我要加入你哋區？",
+    blocks: [
+      { type: "say", title: "應對方向（原稿筆記）", text: "不要對坑及站在對立面一開始就說明媽咪區域的不好，先問對方對兩個區域的看法，再針對年輕、努力、系統的方向介紹自己區域，最好直接舉例子。" }
+    ]
+  },
+  {
+    id: "y03", cats: ["recruit"],
+    prompt: "我完全唔係讀呢科， 對金融一竅不通， 加入適合嗎？",
+    blocks: [
+      { type: "say", title: "應對方向（原稿筆記）", text: "反問對方認為呢個行業他認為有咩學科合適？點解？然後用例子說明。（開好多經理嗰頁）講故事，搵一個故事同他差不多的。以及課程表，說明沒有一個科系可以完美包括這個行業的知識，全部都是要學習的，重點是有得學習的，然後再回歸問返他在工作中想要怎樣的工作環境。" }
+    ]
+  },
+  {
+    id: "y04", cats: ["recruit"],
+    prompt: "冇人脈點起步？",
+    blocks: [
+      { type: "say", text: "大學畢業生嘅優勢係學習力強，起步關鍵係將賣產品轉為提供價值，可以將大學同學、師兄師姐、甚至兼職識嘅人列晒出嚟，可以先做review，目的係建立你嘅形象，而非即時成交。" },
+      { type: "say", text: "可以經營社交媒體IG、小紅書，分享日常，陌生開發除左cc，可以參加興趣班、甚至線上社群，目標係加聯絡方式" },
+      { type: "say", text: "你嘅收入直接同努力掛鉤，呢度有資源配套幫助你快速起步，做得好嘅新人，佣金加獎金可以高過同屆畢業生，所以揀岩團隊好緊要，澳門市場細，但人情味濃。服務好一個客，佢哋好樂意介紹親戚俾你" }
+    ]
+  },
+  {
+    id: "y05", cats: ["recruit"],
+    prompt: "點樣好玩？",
+    blocks: [
+      { type: "points", items: [
+        "自由度：冇固定Office Hour，你可以自己安排見客時間。鍾意打波、睇戲，可以朝早做完嘢下晝去玩",
+        "日日見唔同人：你會接觸到各行各業嘅人，聽佢哋嘅故事，唔會似坐Office咁悶。",
+        "打機式成長：好有打怪升級嘅感覺，有啲團隊仲會搞競賽，氣氛似搞活動多過返工。"
+      ] },
+      { type: "say", title: "原稿接住嘅一段（冇寫明係回應邊句）", text: "保險行業雖然有挑戰，但絕對係一個實現財富自由同時間彈性嘅好平台黎架\n頂尖從業員靠專業同堅持，年賺過百萬好常見，仲有被動收入讓你唔使朝九晚五困身。\n如果你自律、主動，呢行會畀你無限機會，照顧客戶過程仲建立終身關係，真正幫人同時幫自己！\n嚟試下啦，成功人士都係咁起步！" }
+    ]
+  },
+
+  {
+    id: "w02", cats: ["recruit"],
+    prompt: "我唔鍾意賣保險，我自己都唔buy,點做？",
+    blocks: [
+      { type: "say", text: "唔鍾意保險就唔適合從事保險行業。就好似醫院設有心臟科、兒科、耳鼻喉科等不同科室，保險公司亦都有各類產品線同專業板塊。業務範疇不止保險，還涵蓋退休儲備、理財規劃、基金投資、資產傳承等等。我當初入行，亦都唔係單純因為想買保險。我現時可以做到理想成績，想法與你一致，所以我有信心，你加入之後都可以適應並且做出成果。" }
+    ]
+  },
+  {
+    id: "w03", cats: ["recruit"],
+    prompt: "做保險要點升team 架？",
+    blocks: [
+      { type: "say", text: "AIA嘅晉升階梯由財務顧問開始，我哋全部以個人能力，以及區域團隊嘅合作配合度作為晉升標準。" },
+      { type: "points", items: [
+        "入職初始為財務策劃顧問，第一步晉升為助理分區經理（Assistant Unit Manager），只需招募一人即可晉升，達到此職級，已經可以獲取管理收入。",
+        "再往上，招募兩人便可晉升為分區經理（Unit Manager），收入會再度提升。",
+        "分區經理下一級為資深分區經理（Senior Unit Manager），需要招募四名下屬，同時達成對應業績要求。晉升之後，便可擁有屬於自己嘅獨立小型團隊，詳細業績標準可再另行講解。"
+      ] },
+      { type: "points", title: "往後依次晉升：", items: [
+        "區域經理（Branch Manager）、",
+        "資深區域經理（District Manager）、",
+        "高級資深區域經理（Senior District Manager），",
+        "最高可晉升至區域總監。"
+      ] }
+    ]
+  }
+];
+</script>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const catName = (k) => (CATEGORIES.find(c => c.key === k) || {}).name || k;
+  const byId = (id) => CARDS.find(c => c.id === id);
+
+  let filter = "all";
+  // 隨機模式狀態（只存在今次開啟期間，唔會儲存）
+  let round = null; // { pool:[ids], queue:[ids], current, index, results:{id:'ok'|'again'}, label }
+
+  function catsOf(card) { return Array.isArray(card.cats) ? card.cats : (card.cat ? [card.cat] : []); }
+  function pool(cat) { return CARDS.filter(c => cat === "all" || catsOf(c).indexOf(cat) >= 0); }
+  function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function show(name) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
+    window.scrollTo({ top: 0 });
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+  function nl(s) { return esc(s).replace(/\n/g, "<br>"); }
+
+  // ---------- 分類按鈕 ----------
+  function renderCats(containerId) {
+    const box = $(containerId);
+    box.innerHTML = CATEGORIES.map(c => {
+      const n = pool(c.key).length;
+      const dot = c.key === "all" ? "" : '<i style="background:var(--' + c.key + ')"></i>';
+      return '<button class="cat-btn" data-cat="' + c.key + '" aria-pressed="' + (filter === c.key) + '">' + dot + esc(c.name) + '<span class="n">' + n + '</span></button>';
+    }).join("");
+    box.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", () => {
+      filter = b.dataset.cat;
+      hideHomeEmpty();
+      renderCats("home-cats"); renderCats("browse-cats"); renderHomeStats(); renderBrowse();
+    }));
+  }
+  function renderHomeStats() {
+    $("home-stats").innerHTML =
+      CATEGORIES.filter(c => c.key !== "all").map(c => '<div><b>' + pool(c.key).length + '</b>' + esc(c.name) + '</div>').join("");
+  }
+
+  // ---------- 顯示一張卡 ----------
+  function renderCard(card, opts) {
+    $("play-tag").innerHTML = catsOf(card).map(k => '<span class="tag ' + esc(k) + '">' + esc(catName(k)) + '</span>').join("");
+    $("play-prompt").textContent = card.prompt.replace(/^[「『]|[」』]$/g, "");
+    document.querySelector(".challenge .who").textContent = card.speaker || "對方講：";
+    $("play-count").textContent = opts.countText;
+    $("progress-bar").style.width = opts.progress + "%";
+    $("score-text").textContent = opts.scoreText || "";
+    $("back-label").textContent = opts.backLabel;
+    $("nav-random").hidden = opts.mode !== "random";
+    $("nav-browse").hidden = opts.mode !== "browse";
+
+    const body = card.blocks.map(b => {
+      const title = b.title ? "<h3>" + esc(b.title) + "</h3>" : "";
+      if (b.type === "points") return '<div class="ans-block points">' + title + "<ol>" + b.items.map(i => "<li>" + nl(i) + "</li>").join("") + "</ol></div>";
+      if (b.type === "todo") return '<div class="ans-block incomplete"><span class="badge-inc">完整故事尚未加入</span>' + title + "<p>" + nl(b.text) + "</p></div>";
+      return '<div class="ans-block">' + title + "<p>" + nl(b.text) + "</p></div>";
+    }).join("");
+    $("answer-body").innerHTML = body;
+    setRevealed(!!opts.revealed);
+    updateRates();
+  }
+  function setRevealed(on) {
+    $("before-reveal").style.display = on ? "none" : "";
+    $("answer").classList.toggle("show", on);
+  }
+  function currentCard() { return round ? byId(round.current) : null; }
+  function updateRates() {
+    const r = round && round.results[round.current];
+    $("rate-ok").setAttribute("aria-pressed", r === "ok");
+    $("rate-again").setAttribute("aria-pressed", r === "again");
+  }
+
+  // ---------- 隨機模式 ----------
+  function startRandom(ids, label) {
+    round = { mode: "random", pool: ids.slice(), queue: shuffle(ids), current: null, done: 0, results: {}, label: label || "" };
+    nextRandom();
+  }
+  function nextRandom() {
+    if (!round.queue.length) { showDone(); return; }
+    round.current = round.queue.shift();
+    round.done += 1;
+    const total = round.pool.length;
+    renderCard(byId(round.current), {
+      mode: "random",
+      countText: (round.label ? round.label + "・" : "") + "第 " + round.done + " 題 / 共 " + total + " 題",
+      progress: ((round.done - 1) / total) * 100,
+      scoreText: "仲有 " + round.queue.length + " 題未抽",
+      backLabel: "返回首頁",
+      revealed: false
+    });
+    show("play");
+  }
+  function showDone() {
+    const total = round.pool.length;
+    const ok = round.pool.filter(id => round.results[id] === "ok").length;
+    const again = round.pool.filter(id => round.results[id] === "again").length;
+    $("done-summary").textContent = "今輪 " + total + " 題：" + ok + " 題講得出，" + again + " 題要再練" + (total - ok - again ? "，" + (total - ok - again) + " 題未標記" : "") + "。";
+    $("done-summary").innerHTML = $("done-summary").textContent.split("，").map(s => "<span style='white-space:nowrap'>" + esc(s) + "</span>").join("，");
+    const againIds = round.pool.filter(id => round.results[id] === "again");
+    $("done-again").innerHTML = againIds.length
+      ? "<h3>要再練：</h3><div class='list'>" + againIds.map(id => listItem(byId(id), round.pool.indexOf(id) + 1)).join("") + "</div>"
+      : "";
+    $("done-again").querySelectorAll(".list-item").forEach(b => b.addEventListener("click", () => openBrowseCard(b.dataset.id, "done")));
+    $("btn-retry-again").hidden = !againIds.length;
+    $("progress-bar").style.width = "100%";
+    show("done");
+  }
+
+  // ---------- 揀題模式 ----------
+  let browseFrom = "browse";
+  function listItem(card, no) {
+    return '<button class="list-item" data-id="' + card.id + '"><span class="no">' + no + '</span><span class="txt">' + esc(card.prompt) +
+      (card.incomplete ? '<span class="mini-inc">待補充</span>' : "") + '</span><span class="go">›</span></button>';
+  }
+  function renderBrowse() {
+    const cats = CATEGORIES.filter(c => c.key !== "all" && (filter === "all" || filter === c.key));
+    $("browse-list").innerHTML = cats.map(c => {
+      const items = pool(c.key);
+      const body = items.length
+        ? '<div class="list">' + items.map((card, i) => listItem(card, i + 1)).join("") + "</div>"
+        : '<p class="empty-note in-list">呢個分類暫時未有題目</p>';
+      return '<div class="group"><h2><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--' + c.key + ')"></i>' + esc(c.name) + ' <small>' + items.length + ' 題</small></h2>' + body + "</div>";
+    }).join("");
+    $("browse-list").querySelectorAll(".list-item").forEach(b => b.addEventListener("click", () => openBrowseCard(b.dataset.id, "browse")));
+  }
+  function openBrowseCard(id, from) {
+    browseFrom = from || "browse";
+    const card = byId(id);
+    if (!round) round = { results: {} };
+    if (!round.results) round.results = {};
+    round.mode = "browse";
+    round.current = id;
+    const list = filter === "all" || from === "done" ? CARDS : pool(filter);
+    const idx = list.findIndex(c => c.id === id);
+    renderCard(card, {
+      mode: "browse",
+      countText: "第 " + (idx + 1) + " 題 / 共 " + list.length + " 題",
+      progress: ((idx + 1) / list.length) * 100,
+      backLabel: from === "done" ? "返回結果" : "返回清單",
+      revealed: false
+    });
+    round.browseList = list.map(c => c.id);
+    $("btn-prev-item").disabled = idx <= 0;
+    $("btn-next-item").textContent = idx >= list.length - 1 ? "返回清單 →" : "下一題 →";
+    $("btn-prev-item").style.opacity = idx <= 0 ? .4 : 1;
+    show("play");
+  }
+  function stepBrowse(d) {
+    const list = round.browseList;
+    const idx = list.indexOf(round.current) + d;
+    if (idx < 0) return;
+    if (idx >= list.length) { backFromPlay(); return; }
+    openBrowseCard(list[idx], browseFrom);
+  }
+  function backFromPlay() {
+    if (round && round.mode === "browse") {
+      if (browseFrom === "done") show("done"); else { renderBrowse(); show("browse"); }
+    } else show("home");
+  }
+
+  // ---------- 事件 ----------
+  function hideHomeEmpty() { $("home-empty").hidden = true; }
+  $("btn-random").addEventListener("click", () => {
+    const ids = pool(filter).map(c => c.id);
+    if (!ids.length) { $("home-empty").hidden = false; return; }
+    hideHomeEmpty();
+    startRandom(ids);
+  });
+  $("btn-browse").addEventListener("click", hideHomeEmpty);
+  $("btn-browse").addEventListener("click", () => { renderBrowse(); show("browse"); });
+  $("btn-browse-home").addEventListener("click", () => show("home"));
+  $("btn-reveal").addEventListener("click", () => { setRevealed(true); $("answer").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  $("btn-next").addEventListener("click", nextRandom);
+  $("btn-quit").addEventListener("click", showDone);
+  $("btn-back").addEventListener("click", backFromPlay);
+  $("btn-prev-item").addEventListener("click", () => stepBrowse(-1));
+  $("btn-next-item").addEventListener("click", () => stepBrowse(1));
+  $("btn-restart").addEventListener("click", () => { const ids = pool(filter).map(c => c.id); if (ids.length) startRandom(ids); else show("home"); });
+  $("btn-retry-again").addEventListener("click", () => startRandom(round.pool.filter(id => round.results[id] === "again"), "再練"));
+  $("btn-done-home").addEventListener("click", () => show("home"));
+  $("rate-ok").addEventListener("click", () => { round.results[round.current] = round.results[round.current] === "ok" ? undefined : "ok"; updateRates(); });
+  $("rate-again").addEventListener("click", () => { round.results[round.current] = round.results[round.current] === "again" ? undefined : "again"; updateRates(); });
+
+  renderCats("home-cats"); renderCats("browse-cats"); renderHomeStats();
+})();
+</script>
+</body>
+</html>
