@@ -23,8 +23,8 @@
 <!-- Meta Pixel & Google Ads placeholder -->
 <script src="/tracking.js"></script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=REPLACE_META_PIXEL_ID&ev=PageView&noscript=1"/></noscript>
-<meta name="description" content="澳門電腦報價及網購 — 幸運閣門市 PC Shop 專業電腦店。提供Samsung、LG、ASUS、Gigabyte顯示器，電競裝備，DIY零件，桌上型電腦及電子白板。澳門最齊全電腦產品，3年保養，專業售後服務。">
-<meta name="keywords" content="澳門電腦店,澳門顯示器,澳門電競,澳門DIY電腦,Samsung顯示器澳門,LG顯示器澳門,ASUS澳門,Gigabyte澳門,電子白板澳門,PC Shop澳門,澳門電腦,澳門電子產品,Macau computer shop,Macau monitor">
+<meta name="description" content="澳門電腦報價及網購 — 幸運閣門市 PC Shop 專業電腦店。提供 Acer、Lenovo、ASUS、Samsung、LG、Gigabyte 手提電腦、顯示器、電競裝備、DIY零件、桌上型電腦及電子白板。澳門最齊全電腦產品，一年硬件保養，訂貨後4-5天送貨，專業售後服務。">
+<meta name="keywords" content="澳門電腦店,澳門手提電腦,澳門筆電,澳門顯示器,澳門電競,澳門DIY電腦,Acer澳門,Lenovo澳門,ASUS澳門,Samsung顯示器澳門,LG顯示器澳門,Gigabyte澳門,電競筆電澳門,商務筆電澳門,ThinkPad澳門,Nintendo Switch澳門,電子白板澳門,PC Shop澳門,澳門電腦,澳門電子產品,Macau computer shop,Macau laptop,Macau monitor">
 <meta name="author" content="PC Shop 專業電腦店">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://pcshop-net.com/shop.html">
@@ -46,7 +46,7 @@
   "@type": "ComputerStore",
   "name": "PC Shop 專業電腦店",
   "url": "https://pcshop-net.com",
-  "description": "澳門專業電腦及電子白板專門店，提供顯示器、電競裝備、DIY零件及桌上型電腦",
+  "description": "澳門專業電腦及電子白板專門店，提供手提電腦、顯示器、電競裝備、DIY零件及桌上型電腦",
   "address": {
     "@type": "PostalAddress",
     "addressLocality": "澳門",
@@ -55,8 +55,58 @@
   "areaServed": "澳門",
   "priceRange": "$$",
   "email": "info@pcshop-net.com",
+  "telephone": "+853-2840-3503",
   "sameAs": [
     "https://www.facebook.com/pcshopmacau"
+  ]
+}
+</script>
+<!-- Structured Data: FAQ -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "你哋有現貨嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "大部分產品都有現貨，部分型號需要訂貨，訂貨後4-5天可以送貨。歡迎 WhatsApp 6392 8613 或致電 2840 3503 查詢現貨情況。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "送貨要幾耐？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "現貨產品即日或翌日送貨，訂貨產品4-5天送貨。我哋提供全澳送貨服務，亦可以門市自取。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "保養幾耐？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "所有產品提供一年硬件保養，部分品牌提供原廠保養。保養期內如有問題，可以喺門市維修或者安排上門維修。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "可以用咩付款方式？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "我哋接受 MPay、微信支付、支付寶、中國銀行轉帳。確認訂單後會提供付款資料。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "特價產品有幾多件？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "特價產品數量有限，售完即止。建議盡快 WhatsApp 或者致電查詢，確認現貨後先好落單。"
+      }
+    }
   ]
 }
 </script>
@@ -3540,15 +3590,70 @@ function openProduct(id) {
 function whatsappProduct(id) {
   const p = products.find(x=>x.id===id);
   if (!p) return;
-  const text = `你好，我想查詢以下產品：\n\n${p.name}\nHK$${p.price.toLocaleString()}\nhttps://pcshop-net.com/shop.html?p=${p.id}`;
+
+  // 建立詳細嘅產品訊息
+  const lines = [
+    '你好，我想查詢以下產品：',
+    '',
+    '📦 ' + p.name,
+    '💰 價錢：HK$' + p.price.toLocaleString(),
+  ];
+
+  // 如果有特價，加入提示
+  if (p.badge === '特價' || p.badge === 'sale') {
+    lines.push('🔥 特價中・數量有限');
+  }
+
+  // 加入產品規格（如果有）
+  if (p.desc) {
+    lines.push('', '📋 規格：' + p.desc);
+  }
+
+  // 加入保養同送貨資料（如果有）
+  if (p.desc && (p.desc.includes('保養') || p.desc.includes('送貨'))) {
+    // 已經喺 desc 度，唔使重複
+  } else {
+    lines.push('', '🛡️ 一年硬件保養', '🚚 訂貨後4-5天送貨');
+  }
+
+  // 加入產品連結
+  lines.push('', '🔗 https://pcshop-net.com/shop.html?p=' + p.id);
+
+  const text = lines.join('\n');
   if (typeof gtag==='function') gtag('event','whatsapp_click',{ method:'whatsapp', location:'product_card', product_id:p.id, product_name:p.name });
   window.open('https://wa.me/' + WA_ORDER_NUMBER + '?text=' + encodeURIComponent(text), '_blank');
 }
 function whatsappCart() {
   if (cart.length === 0) return;
   const sub = getSubtotal();
-  const lines = cart.map(i => `· ${i.name} × ${i.qty} = HK$${(i.price * i.qty).toLocaleString()}`);
-  const text = '你好，我想查詢以下購物車內容：\n\n' + lines.join('\n') + '\n\n小計：HK$' + sub.toLocaleString() + '\n\n請問現貨同送貨安排如何？';
+
+  // 建立詳細嘅購物車訊息
+  const lines = [
+    '你好，我想查詢以下購物車內容：',
+    '',
+  ];
+
+  // 加入每件產品嘅詳細資料
+  cart.forEach((i, idx) => {
+    lines.push((idx + 1) + '. ' + i.name);
+    lines.push('   數量：' + i.qty + ' × HK$' + i.price.toLocaleString() + ' = HK$' + (i.price * i.qty).toLocaleString());
+
+    // 如果有特價，加入提示
+    if (i.badge === '特價' || i.badge === 'sale') {
+      lines.push('   🔥 特價中');
+    }
+
+    lines.push('');
+  });
+
+  lines.push('💰 小計：HK$' + sub.toLocaleString());
+  lines.push('');
+  lines.push('請問：');
+  lines.push('1. 以上產品有現貨嗎？');
+  lines.push('2. 送貨安排如何？');
+  lines.push('3. 可以門市自取嗎？');
+
+  const text = lines.join('\n');
   if (typeof gtag==='function') gtag('event','whatsapp_click',{ method:'whatsapp', location:'cart_sidebar' });
   window.open('https://wa.me/' + WA_ORDER_NUMBER + '?text=' + encodeURIComponent(text), '_blank');
 }

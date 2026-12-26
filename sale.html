@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>特價專區｜PC Shop 澳門電腦店</title>
+<!-- Google tag (gtag.js) · GA4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H76SZSZJ8C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-H76SZSZJ8C');
+  // ===== GA4 lead tracking =====
+  document.addEventListener('click', function(e){
+    if (!e.target || !e.target.closest) return;
+    var wa = e.target.closest('a[href*="wa.me"], a[href*="whatsapp"]');
+    if (wa) { gtag('event', 'whatsapp_click', { method:'whatsapp', location:'sale_page', link_url: wa.href }); return; }
+    var tel = e.target.closest('a[href^="tel:"]');
+    if (tel) { gtag('event', 'phone_click', { method:'phone', location:'sale_page', link_url: tel.href }); }
+  });
+</script>
+<meta name="description" content="PC Shop 澳門特價專區 — 精選特價電腦、顯示器、電競裝備，澳門門市正品保證，一年硬件保養，訂貨後4-5天送貨。">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --primary: #4AADA8;
+    --primary-dark: #358F8A;
+    --secondary: #F4845F;
+    --dark: #2D5F5D;
+    --text: #3D4A49;
+    --light: #F5FAFA;
+    --danger: #E07070;
+    --radius: 12px;
+  }
+  body { font-family: 'Segoe UI', 'PingFang HK', Arial, sans-serif; background: var(--light); color: var(--text); }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--dark) 0%, #1E4745 100%);
+    color: white;
+    padding: 60px 24px;
+    text-align: center;
+  }
+  .header h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 12px; }
+  .header p { font-size: 1.1rem; opacity: 0.9; }
+  .header .badge {
+    display: inline-block;
+    background: var(--secondary);
+    padding: 6px 20px;
+    border-radius: 50px;
+    font-weight: 700;
+    margin-top: 16px;
+    font-size: 0.95rem;
+  }
+
+  /* Container */
+  .container { max-width: 1280px; margin: 0 auto; padding: 40px 24px; }
+
+  /* Filter bar */
+  .filter-bar {
+    background: white;
+    padding: 16px 24px;
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .filter-btn {
+    background: #f5f5f5;
+    border: 1.5px solid #e8e8e8;
+    color: #444;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { background: #edf7f6; border-color: var(--primary); color: var(--primary); }
+  .filter-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+  /* Product grid */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .product-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+  }
+  .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .product-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--danger);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    z-index: 2;
+  }
+  .product-img {
+    width: 100%;
+    height: 200px;
+    background: #fafafa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+  }
+  .product-info { padding: 20px; }
+  .product-brand { font-size: 0.75rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
+  .product-name { font-size: 1rem; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; line-height: 1.4; }
+  .product-desc { font-size: 0.85rem; color: #999; margin-bottom: 12px; line-height: 1.5; }
+  .product-price-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .product-price { font-size: 1.4rem; font-weight: 800; color: var(--danger); }
+  .product-old-price { font-size: 0.9rem; color: #bbb; text-decoration: line-through; }
+  .product-actions { display: flex; gap: 8px; }
+  .btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: all 0.2s;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-whatsapp { background: #25D366; color: white; }
+  .btn-whatsapp:hover { background: #1ebe57; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 80px 24px;
+    color: #bbb;
+  }
+  .empty-state .icon { font-size: 4rem; margin-bottom: 16px; }
+
+  /* CTA Section */
+  .cta-section {
+    background: linear-gradient(135deg, var(--primary) 0%, #6ECFC9 100%);
+    color: white;
+    padding: 60px 24px;
+    text-align: center;
+    margin-top: 60px;
+    border-radius: 16px;
+  }
+  .cta-section h2 { font-size: 2rem; font-weight: 800; margin-bottom: 16px; }
+  .cta-section p { font-size: 1.1rem; opacity: 0.9; margin-bottom: 24px; }
+  .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .cta-btn {
+    background: white;
+    color: var(--primary);
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+
+  /* Footer */
+  footer {
+    background: var(--dark);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    padding: 32px 24px;
+    margin-top: 60px;
+    font-size: 0.9rem;
+  }
+  footer a { color: var(--primary); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    .header h1 { font-size: 1.8rem; }
+    .products-grid { grid-template-columns: 1fr; }
+    .cta-buttons { flex-direction: column; }
+    .cta-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔥 特價專區</h1>
+  <p>精選特價電腦、顯示器、電競裝備</p>
+  <span class="badge">澳門門市正品保證・一年硬件保養</span>
+</div>
+
+<div class="container">
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCategory('all')">全部</button>
+    <button class="filter-btn" onclick="filterCategory('laptop')">💻 筆電</button>
+    <button class="filter-btn" onclick="filterCategory('monitor')">🖵 顯示器</button>
+    <button class="filter-btn" onclick="filterCategory('desktop')">🖥️ 桌上電腦</button>
+    <button class="filter-btn" onclick="filterCategory('console')">🕹️ 遊戲機</button>
+  </div>
+
+  <!-- Products grid -->
+  <div class="products-grid" id="productsGrid">
+    <div class="empty-state">
+      <div class="icon">⏳</div>
+      <p>正在載入特價產品...</p>
+    </div>
+  </div>
+
+  <!-- CTA Section -->
+  <div class="cta-section">
+    <h2>搵唔到啱嘅產品？</h2>
+    <p>我哋仲有過千款產品，WhatsApp 我哋話你知想要咩！</p>
+    <div class="cta-buttons">
+      <a href="https://wa.me/85363928613" class="cta-btn" target="_blank">💬 WhatsApp 查詢</a>
+      <a href="tel:28403503" class="cta-btn">📞 致電 2840 3503</a>
+      <a href="/shop.html" class="cta-btn">🛒 瀏覽全部產品</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>PC Shop 專業電腦店</strong> &copy; 2025 · 澳門正版電子產品專門店<br>
+  📞 <a href="tel:28403503">2840 3503</a> / <a href="tel:63928613">6392 8613</a> ·
+  ✉️ <a href="mailto:info@pcshop-net.com">info@pcshop-net.com</a><br>
+  <a href="/">← 返回官網</a> · <a href="/shop.html">線上商店</a>
+</footer>
+
+<script>
+// 由 Supabase 載入特價產品
+async function loadSaleProducts() {
+  try {
+    // 呢度應該用你嘅 Supabase API endpoint
+    // 暫時用靜態資料做示範
+    const products = [
+      { id: 1, brand: 'Acer', name: 'Acer Gateway Go 314 Chromebook 14"', desc: 'Intel N4500・4GB・128GB・Chrome OS', price: 2999, badge: '特價', cat: 'laptop' },
+      { id: 2, brand: 'Acer', name: 'Acer Aspire Lite 15.6" (N4500)', desc: 'Intel Celeron N4500・4GB・128GB・Win11', price: 2999, badge: '特價', cat: 'laptop' },
+      { id: 3, brand: 'Acer', name: 'Acer Aspire Lite 15.6" (N150)', desc: 'Intel N150・8GB・256GB・Win11', price: 4580, badge: '特價', cat: 'laptop' },
+      { id: 4, brand: 'Acer', name: 'Acer Nitro V 15 Gaming', desc: 'i7-13620H・16GB・1TB・RTX 5060', price: 9999, badge: '特價', cat: 'laptop' },
+      { id: 5, brand: 'Acer', name: 'Acer Predator Helios Neo 16S AI', desc: 'Ultra 9 275HX・32GB・1TB・RTX 5070 Ti', price: 19999, badge: '特價', cat: 'laptop' },
+    ];
+
+    renderProducts(products);
+  } catch (error) {
+    console.error('載入產品失敗:', error);
+    document.getElementById('productsGrid').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">❌</div>
+        <p>載入產品失敗，請稍後再試</p>
+      </div>
+    `;
+  }
+}
+
+function renderProducts(products) {
+  const grid = document.getElementById('productsGrid');
+
+  if (products.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">📦</div>
+        <p>暫時冇特價產品</p>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" onclick="viewProduct(${p.id})">
+      ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+      <div class="product-img">💻</div>
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-price-row">
+          <span class="product-price">HK$${p.price.toLocaleString()}</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn btn-primary" onclick="event.stopPropagation(); addToCart(${p.id})">🛒 加入購物車</button>
+          <button class="btn btn-whatsapp" onclick="event.stopPropagation(); whatsappProduct(${p.id})">💬 WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCategory(cat) {
+  // 更新 filter button 狀態
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+
+  // 重新載入產品（呢度應該根據類別篩選）
+  loadSaleProducts();
+}
+
+function viewProduct(id) {
+  window.location.href = '/shop.html?p=' + id;
+}
+
+function addToCart(id) {
+  // 呢度應該加入購物車邏輯
+  alert('已加入購物車！');
+}
+
+function whatsappProduct(id) {
+  // 呢度應該用同 shop.html 一樣嘅 WhatsApp 邏輯
+  const text = '你好，我想查詢特價產品：\n\n產品 ID：' + id;
+  if (typeof gtag==='function') gtag('event','whatsapp_click',{ method:'whatsapp', location:'sale_page', product_id:id });
+  window.open('https://wa.me/85363928613?text=' + encodeURIComponent(text), '_blank');
+}
+
+// 頁面載入時執行
+loadSaleProducts();
+</script>
+
+</body>
+</html>
